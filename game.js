@@ -767,7 +767,7 @@ function frame(ms) {
   sky(t, title ? 0 : cam, title ? 0 : zone)
   if (title) {
     const bottom = art.title(t)
-    menu.style.top = ((bottom + Math.max(1, (ground - 35 - bottom - 22) * 0.42)) / H) * 100 + '%'
+    menu.style.top = (((bottom + ground - 40) / 2) / H) * 100 + '%'
   } else if (mode === 'jam') concert()
   else if (p) {
     scene()
@@ -817,6 +817,8 @@ function toggleMute() {
     music.effect('note')
   }
   if (mode === 'play') canvas.focus()
+  const jamSound = $('#jam-sound')
+  if (jamSound) jamSound.textContent = muted ? 'Enable sound' : 'Mute'
   syncUI()
 }
 function button(label, action, primary = false) {
@@ -840,11 +842,13 @@ function resume() {
   canvas.focus({ preventScroll: true })
 }
 function home() {
+  const fromFreeJam = mode === 'jam' && panel.querySelector('#jam-sound')
   exitDialog()
   music.stop()
   mode = 'title'
   zone = 0
   syncUI()
+  if (fromFreeJam) $('#jam').focus({ preventScroll: true })
 }
 function retry() {
   exitDialog()
@@ -858,15 +862,24 @@ function retry() {
   syncUI()
 }
 function victory() {
-  mode = 'jam'
   beast.hit = 0
   beast.hp = 0
-  clearInput()
-  music.start('jam', 2, 4)
-  music.effect('win')
   save('best', String(Math.max(count, Number(read('best')) || 0)))
+  startJam()
+  music.effect('win')
+}
+function startJam() {
+  const fromTitle = mode === 'title'
+  if (fromTitle) {
+    zone = 2
+    cam = 0
+    music.clearLoop()
+  }
+  mode = 'jam'
+  solo = -1
+  music.start('jam', zone, 4)
   syncUI()
-  showDialog('jam')
+  showDialog(fromTitle ? 'freeJam' : 'jam')
 }
 function showDialog(which) {
   const title = mode === 'title'
@@ -882,6 +895,7 @@ function showDialog(which) {
     help: 'How to play',
     lost: 'Off beat!',
     jam: 'City in stereo',
+    freeJam: 'Jam with Milo',
   }[which]
   panel.innerHTML = '<h2 id="heading">' + h + '</h2>'
   function copy(html) {
@@ -902,10 +916,14 @@ function showDialog(which) {
     copy('Your tapes and notes are safe. Pick up the beat at your last checkpoint.')
     button('Try again', retry, true)
     button('Title screen', home)
-  } else if (which === 'jam') {
+  } else if (which === 'jam' || which === 'freeJam') {
     dialog.className = 'encore'
-    copy('Milo brought the music back! Play along.')
-    copy('<b>' + count + ' notes &nbsp; / &nbsp; Best ' + read('best') + '</b>')
+    if (which === 'freeJam') {
+      copy('Tap the keys or press 1–8 to play along.')
+    } else {
+      copy('Milo brought the music back! Play along.')
+      copy('<b>' + count + ' notes &nbsp; / &nbsp; Best ' + read('best') + '</b>')
+    }
     const piano = document.createElement('div')
     piano.className = 'piano'
     for (let i = 0; i < 8; i++) {
@@ -916,15 +934,19 @@ function showDialog(which) {
       piano.append(b)
     }
     panel.append(piano)
-    button(
-      'Play again',
-      () => {
-        exitDialog()
-        start()
-      },
-      true,
-    )
-    button('Title screen', home)
+    if (which === 'freeJam') {
+      button(muted ? 'Enable sound' : 'Mute', toggleMute).id = 'jam-sound'
+    } else {
+      button(
+        'Play again',
+        () => {
+          exitDialog()
+          start()
+        },
+        true,
+      )
+    }
+    button('Title screen', home, which === 'freeJam')
   } else {
     if (which === 'pause') {
       copy('0' + (zone + 1) + ' / ' + world[zone] + ' &nbsp; · &nbsp; ' + count + ' notes')
@@ -964,6 +986,8 @@ dialog.addEventListener('cancel', (e) => {
 })
 $('#start').append(art.label('START GAME'))
 $('#start').onclick = start
+$('#jam').append(art.label('JAM WITH MILO'))
+$('#jam').onclick = startJam
 $('#help').onclick = () => showDialog('help')
 $('#options').onclick = () => showDialog(mode === 'title' ? 'settings' : 'pause')
 $('#sound').onclick = toggleMute
