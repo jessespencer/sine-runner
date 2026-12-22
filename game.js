@@ -42,6 +42,7 @@ function save(k, v) {
   } catch {}
 }
 let muted = read('mute') === 'true',
+  muteBeforeJam = null,
   mode = 'title',
   W,
   H,
@@ -809,7 +810,7 @@ function syncUI() {
 }
 function toggleMute() {
   muted = !muted
-  save('mute', String(muted))
+  if (muteBeforeJam === null) save('mute', String(muted))
   music.wake()
   music.mute(muted)
   if (!muted && mode === 'title') {
@@ -842,8 +843,13 @@ function resume() {
   canvas.focus({ preventScroll: true })
 }
 function home() {
-  const fromFreeJam = mode === 'jam' && panel.querySelector('#jam-sound')
+  const fromFreeJam = muteBeforeJam !== null
   exitDialog()
+  if (fromFreeJam) {
+    muted = muteBeforeJam
+    muteBeforeJam = null
+    music.mute(muted)
+  }
   music.stop()
   mode = 'title'
   zone = 0
@@ -871,6 +877,9 @@ function victory() {
 function startJam() {
   const fromTitle = mode === 'title'
   if (fromTitle) {
+    muteBeforeJam = muted
+    muted = false
+    music.mute(false)
     zone = 2
     cam = 0
     music.clearLoop()
@@ -880,6 +889,33 @@ function startJam() {
   music.start('jam', zone, 4)
   syncUI()
   showDialog(fromTitle ? 'freeJam' : 'jam')
+}
+function addTempoControls() {
+  panel.insertAdjacentHTML(
+    'beforeend',
+    `<div class="tempo" role="group" aria-label="Tempo">
+      <button id="slower">− Slower</button>
+      <output aria-label="Tempo"></output>
+      <button id="faster">Faster +</button>
+    </div>`,
+  )
+  const slower = $('#slower')
+  const faster = $('#faster')
+  const display = $('.tempo output')
+  let bpm = music.defaultJamBpm
+  function update(value) {
+    bpm = Math.max(60, Math.min(180, value))
+    display.textContent = bpm + ' BPM'
+    slower.disabled = bpm === 60
+    faster.disabled = bpm === 180
+  }
+  function adjust(delta) {
+    update(bpm + delta)
+    music.setJamTempo(bpm)
+  }
+  slower.onclick = () => adjust(-5)
+  faster.onclick = () => adjust(5)
+  update(bpm)
 }
 function showDialog(which) {
   const title = mode === 'title'
@@ -934,6 +970,7 @@ function showDialog(which) {
       piano.append(b)
     }
     panel.append(piano)
+    addTempoControls()
     if (which === 'freeJam') {
       button(muted ? 'Enable sound' : 'Mute', toggleMute).id = 'jam-sound'
     } else {
@@ -1024,7 +1061,11 @@ addEventListener('keydown', (e) => {
     return
   }
   if (dialog.open) {
-    if (mode === 'jam' && /^[1-8]$/.test(e.key)) playKey(Number(e.key) - 1)
+    if (mode === 'jam') {
+      if (/^[1-8]$/.test(e.key)) playKey(Number(e.key) - 1)
+      if (e.key === '-') $('#slower').click()
+      if (e.key === '+' || e.key === '=') $('#faster').click()
+    }
     return
   }
   if (k === 'Escape') document.body.classList.add('no-tip')

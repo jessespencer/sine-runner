@@ -360,26 +360,82 @@ p {
   background: linear-gradient(transparent 28%, #090625c9 65%);
 }
 .encore #panel {
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
   padding: 16px;
+}
+.encore #panel > :not(button) {
+  grid-column: 1/-1;
 }
 .piano button {
   min-height: 52px;
 }
-@media (max-height: 590px) {
+.tempo {
+  display: grid;
+  grid-template-columns: 1fr 5.5em 1fr;
+  gap: 5px;
+}
+.tempo output {
+  display: grid;
+  place-items: center;
+  background: var(--key);
+  color: var(--jam);
+  border: 2px solid var(--edge);
+}
+.tempo button:disabled {
+  cursor: default;
+  background: var(--face);
+  border: 2px dashed var(--edge);
+  box-shadow: none;
+  translate: none;
+}
+@media (max-width: 410px) {
+  .encore #panel > button,
+  .tempo button {
+    font-size: 14px;
+    padding-inline: 2px;
+  }
+  .tempo {
+    grid-template-columns: 1fr 5em 1fr;
+  }
+}
+@media (max-height: 720px) {
   .encore #panel {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 7px;
     padding: 10px;
-  }
-  .encore h2,
-  .encore .piano {
-    grid-column: 1/-1;
-  }
-  .encore p {
-    display: none;
   }
   .encore button {
     min-height: 44px;
+  }
+}
+@media (max-height: 630px) {
+  .encore p:first-of-type {
+    display: none;
+  }
+}
+@media (max-height: 590px) {
+  .encore p {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (min-width: 460px) {
+  .encore .piano {
+    display: flex;
+  }
+  .encore #panel {
+    gap: 6px;
+    padding: 8px;
+  }
+  .encore h2 {
+    font-size: 21px;
+  }
+}
+@media (max-height: 372px) {
+  .encore h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
   }
 }

@@ -12,7 +12,9 @@ Open `index.html` in a modern browser, or serve the project from its root.
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000) and select **Start Game** for the campaign or **Jam with Milo** to play along with the full band at 110 BPM. Tap the piano keys or press 1–8. Free play leaves your best score untouched. Audio starts on user input. There are no packages, build steps, or remote assets.
+Open [localhost:8000](http://localhost:8000) and select **Start Game** for the campaign or **Jam with Milo** to start the full band immediately, even if the campaign is muted. Tap the piano keys or press 1–8. Free play leaves your best score and campaign sound setting untouched. There are no packages, build steps, or remote assets.
+
+Each jam and post-boss encore starts at 110 BPM. Use **Slower** and **Faster** to adjust the tempo from 60 to 180 BPM in steps of 5 without restarting the song. The campaign tempos stay the same.
 
 | Action | Keyboard |
 | --- | --- |
@@ -23,6 +25,7 @@ Open [localhost:8000](http://localhost:8000) and select **Start Game** for the c
 | Pause or resume | Esc |
 | Toggle sound | M |
 | Play notes in the jam or encore | 1–8 |
+| Slow down or speed up the jam or encore | − or + |
 
 Touch controls appear as Milo learns each move. The title screen has instructions, sound, and display settings. The interface follows your system theme by default. The city changes color as you progress.
 
