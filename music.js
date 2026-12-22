@@ -14,6 +14,7 @@ const music = (() => {
     fast = false,
     zone = 0
   const loop = Array(16).fill(null)
+  const defaultJamBpm = 110
   const chords = [
     [50, 57, 62, 65, 69, 72],
     [46, 53, 58, 62, 65, 69],
@@ -148,11 +149,20 @@ const music = (() => {
     zone = level
     mix = layers
     output.gain.setTargetAtTime(enabled ? 0.69 : 0, ctx.currentTime, 0.02)
-    beat = 60 / (track === 'boss' ? 120 : track === 'jam' ? 110 : [100, 105, 115][zone])
+    beat = 60 / (track === 'boss' ? 120 : track === 'jam' ? defaultJamBpm : [100, 105, 115][zone])
     step = 0
     next = origin = ctx.currentTime + 0.045
     schedule()
     timer = setInterval(schedule, 25)
+  }
+  function setJamTempo(bpm) {
+    if (mode !== 'jam') return
+    // Keep the current fractional beat and resume at the first unscheduled step.
+    const now = ctx.currentTime
+    const position = (now - origin) / beat
+    beat = 60 / bpm
+    origin = now - position * beat
+    next = origin + (step * beat) / 4
   }
   function phase() {
     return ctx && mode !== 'off' ? ((ctx.currentTime - origin) / beat + 1) % 1 : 0
@@ -222,6 +232,8 @@ const music = (() => {
   }
   return {
     start,
+    defaultJamBpm,
+    setJamTempo,
     stop,
     wake,
     phase,
