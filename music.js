@@ -148,7 +148,7 @@ const music = (() => {
     zone = level
     mix = layers
     output.gain.setTargetAtTime(enabled ? 0.69 : 0, ctx.currentTime, 0.02)
-    beat = 60 / (track === 'boss' ? 156 : track === 'jam' ? 120 : [112, 126, 140][zone])
+    beat = 60 / (track === 'boss' ? 120 : track === 'jam' ? 110 : [100, 105, 115][zone])
     step = 0
     next = origin = ctx.currentTime + 0.045
     schedule()
